@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>cpp-plan-exec — DSL Executor</title>
+<style>
+  :root {
+    --bg: #1e1e2e;
+    --surface: #282840;
+    --text: #cdd6f4;
+    --muted: #a6adc8;
+    --accent: #89b4fa;
+    --green: #a6e3a1;
+    --red: #f38ba8;
+    --border: #45475a;
+    --code-bg: #181825;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2rem;
+  }
+  h1 { font-size: 2rem; margin-bottom: 0.5rem; color: var(--accent); }
+  h2 { font-size: 1.5rem; margin: 2rem 0 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--border); color: var(--accent); }
+  h3 { font-size: 1.15rem; margin: 1.5rem 0 0.75rem; color: var(--green); }
+  p { margin: 0.75rem 0; }
+  code {
+    background: var(--code-bg);
+    padding: 0.15rem 0.4rem;
+    border-radius: 4px;
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.9em;
+    color: var(--green);
+  }
+  pre {
+    background: var(--code-bg);
+    padding: 1rem 1.25rem;
+    border-radius: 8px;
+    overflow-x: auto;
+    margin: 1rem 0;
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    border: 1px solid var(--border);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0;
+    font-size: 0.9rem;
+  }
+  th, td {
+    text-align: left;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--border);
+  }
+  th {
+    background: var(--surface);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  td code { background: var(--surface); }
+  ol { padding-left: 1.5rem; margin: 0.75rem 0; }
+  li { margin: 0.25rem 0; }
+  a { color: var(--accent); }
+  .note {
+    background: var(--surface);
+    border-left: 4px solid var(--green);
+    padding: 0.75rem 1rem;
+    margin: 1rem 0;
+    border-radius: 0 6px 6px 0;
+  }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+  .dot-dsl  { background: var(--red); }
+  .dot-lex { background: #f9e2af; }
+  .dot-par { background: var(--green); }
+  .dot-ast { background: #74c7ec; }
+  .dot-exe { background: var(--accent); }
+</style>
+</head>
+<body>
+
+<h1>🧪 cpp-plan-exec</h1>
+<p>A <strong>C++17 DSL executor</strong> that parses and runs a custom scripting language.</p>
+
+<div class="note">
+  <strong>Quick Start</strong>
+  <pre><code>mkdir -p build && cd build
+cmake .. && cmake --build .
+echo -e "hello world\ntest\n\n" | ./executor ../examples/echo-upper.dsl</code></pre>
+  <strong>Output:</strong>
+  <pre><code>HELLO WORLD
+TEST</code></pre>
+</div>
+
+<h2>Language Reference</h2>
+
+<h3>Program Structure</h3>
+<p>A program consists of one or more function definitions. Execution starts at <code>main</code>.</p>
+<pre><code>func-def("name","args",code-block{ ... });</code></pre>
+
+<h3>Statements</h3>
+<table>
+  <thead>
+    <tr><th>Statement</th><th>Syntax</th><th>Description</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>local-var</strong></td><td><code>local-var("name", expr);</code></td><td>Declares a variable with an initial value</td></tr>
+    <tr><td><strong>while</strong></td><td><code>while(condition{ expr }, code-block{ ... });</code></td><td>Loops while condition evaluates to <code>true</code></td></tr>
+    <tr><td><strong>stdio-readline</strong></td><td><code>stdio-readline($var);</code></td><td>Reads a line from stdin into <code>$var</code></td></tr>
+    <tr><td><strong>stdio-writeline</strong></td><td><code>stdio-writeline(expr);</code></td><td>Writes the expression value to stdout</td></tr>
+  </tbody>
+</table>
+
+<h3>Expressions</h3>
+<table>
+  <thead>
+    <tr><th>Expression</th><th>Example</th><th>Description</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Variable reference</strong></td><td><code>$line</code></td><td>References a variable</td></tr>
+    <tr><td><strong>String literal</strong></td><td><code>"hello"</code></td><td>A string constant</td></tr>
+    <tr><td><strong>Boolean literal</strong></td><td><code>true</code>, <code>false</code></td><td>Boolean constants</td></tr>
+  </tbody>
+</table>
+
+<h3>Built-in Functions</h3>
+<table>
+  <thead>
+    <tr><th>Function</th><th>Signature</th><th>Returns</th><th>Description</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>str-upper</strong></td><td><code>str-upper(str)</code></td><td><code>str</code></td><td>Converts string to uppercase</td></tr>
+    <tr><td><strong>str-equal</strong></td><td><code>str-equal(str, str)</code></td><td><code>bool</code></td><td>Compares two strings for equality</td></tr>
+    <tr><td><strong>bool-not</strong></td><td><code>bool-not(bool)</code></td><td><code>bool</code></td><td>Logical NOT</td></tr>
+  </tbody>
+</table>
+
+<h2>Example: Echo Uppercase</h2>
+
+<pre><code>func-def("main","args",code-block{
+  local-var("line","initial-string");
+  while(
+    condition{ bool-not(str-equal($line,"")) },
+    code-block{
+      stdio-readline($line);
+      stdio-writeline(str-upper($line));
+    }
+  );
+});
+</code></pre>
+
+<p>Reads lines from stdin and echoes them in uppercase. Stops when an empty line is entered.</p>
+
+<h3>How It Works</h3>
+<ol>
+  <li><code>local-var("line","initial-string")</code> — declares variable <code>line</code> with a non-empty value so the loop enters</li>
+  <li><code>while(...)</code> — loops as long as the condition is true</li>
+  <li><code>condition{ bool-not(str-equal($line,"")) }</code> — checks that <code>$line</code> is not empty</li>
+  <li><code>stdio-readline($line)</code> — reads a line from stdin</li>
+  <li><code>stdio-writeline(str-upper($line))</code> — prints the uppercased line</li>
+</ol>
+
+<h2>Project Architecture</h2>
+
+<pre><code>cpp-plan-exec/
+├── CMakeLists.txt                   # CMake build (C++17)
+├── src/
+│   ├── token.hpp                    # Token type definitions
+│   ├── lexer.hpp / lexer.cpp        # Lexer: source → token stream
+│   ├── ast.hpp                      # AST node hierarchy
+│   ├── parser.hpp / parser.cpp      # Parser: tokens → AST
+│   ├── executor.hpp / executor.cpp  # Runtime: Environment, Value, built-ins
+│   └── main.cpp                     # Entry point
+├── examples/
+│   └── echo-upper.dsl               # Sample DSL program
+└── docs/
+    ├── md/                          # Markdown docs
+    └── html/                        # HTML docs
+</code></pre>
+
+<h3>Pipeline</h3>
+
+<pre><code>
+  <span class="dot dot-dsl"></span>Source (.dsl)
+              │
+              ▼
+  <span class="dot dot-lex"></span>[ Lexer ]       — tokenize
+              │
+              ▼
+  <span class="dot dot-par"></span>Token Stream
+              │
+              ▼
+  <span class="dot dot-ast"></span>[ Parser ]      — build AST
+              │
+              ▼
+  <span class="dot dot-exe"></span>AST
+              │
+              ▼
+  <span class="dot dot-exe"></span>[ Executor ]    — walk tree, evaluate
+              │
+              ▼
+  <span class="dot dot-dsl"></span>Program Output
+</code></pre>
+
+<h3>AST Node Types</h3>
+<table>
+  <thead>
+    <tr><th>Node</th><th>Purpose</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>Program</code></td><td>Root — holds <code>FunctionDef</code> list</td></tr>
+    <tr><td><code>FunctionDef</code></td><td><code>func-def("name","arg", body)</code></td></tr>
+    <tr><td><code>Block</code></td><td>Sequence of statements <code>{ ... }</code></td></tr>
+    <tr><td><code>VariableDecl</code></td><td><code>local-var("name", expr)</code></td></tr>
+    <tr><td><code>WhileLoop</code></td><td><code>while(cond, body)</code></td></tr>
+    <tr><td><code>ReadLineStmt</code></td><td><code>stdio-readline($var)</code></td></tr>
+    <tr><td><code>WriteLineStmt</code></td><td><code>stdio-writeline(expr)</code></td></tr>
+    <tr><td><code>CallExpr</code></td><td><code>func-name(args...)</code></td></tr>
+    <tr><td><code>VariableRef</code></td><td><code>$name</code></td></tr>
+    <tr><td><code>StringLiteral</code></td><td><code>"..."</code></td></tr>
+    <tr><td><code>BoolLiteral</code></td><td><code>true</code> / <code>false</code></td></tr>
+  </tbody>
+</table>
+
+<h3>Runtime</h3>
+<ul>
+  <li><strong><code>Value</code></strong>: <code>std::variant<std::string, bool></code> — the only two data types</li>
+  <li><strong><code>Environment</code></strong>: holds variable bindings and built-in function dispatch</li>
+  <li>Built-in functions are registered as lambdas in the environment</li>
+</ul>
+
+<h2>Building</h2>
+<p>Requirements: <strong>CMake 3.16+</strong>, <strong>C++17 compiler</strong> (GCC 8+, Clang 7+)</p>
+<pre><code>mkdir -p build && cd build
+cmake .. -DCMAKE_BUILD_TYPE=Release
+cmake --build .</code></pre>
+
+<h2>Usage</h2>
+<pre><code>./build/executor <source-file.dsl></code></pre>
+<p>Input is read from <strong>stdin</strong>; output goes to <strong>stdout</strong>.</p>
+
+</body>
+</html>
