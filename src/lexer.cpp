@@ -107,6 +107,12 @@ Token Lexer::read_identifier_or_keyword()
         tok.type = TokenType::STR_EQUAL;
     else if (tok.value == "bool-not")
         tok.type = TokenType::BOOL_NOT;
+    else if (tok.value == "bool-true")
+        tok.type = TokenType::BOOL_TRUE;
+    else if (tok.value == "if")
+        tok.type = TokenType::IF;
+    else if (tok.value == "loop-break")
+        tok.type = TokenType::LOOP_BREAK;
     else if (tok.value == "true")
         tok.type = TokenType::TRUE_LIT;
     else if (tok.value == "false")

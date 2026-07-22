@@ -30,6 +30,8 @@ private:
     ASTPtr parse_block();
     ASTPtr parse_readline();
     ASTPtr parse_writeline();
+    ASTPtr parse_if();
+    ASTPtr parse_loop_break();
 
     // Expressions
     ASTPtr parse_expression();

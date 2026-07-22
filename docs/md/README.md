@@ -31,12 +31,14 @@ func-def("name","args",code-block{ ... });
 
 ### Statements
 
-| Statement           | Syntax                                         | Description                               |
-| ------------------- | ---------------------------------------------- | ----------------------------------------- |
-| **local-var**       | `local-var("name", expr);`                     | Declares a variable with an initial value |
-| **while**           | `while(condition{ expr }, code-block{ ... });` | Loops while condition evaluates to `true` |
-| **stdio-readline**  | `stdio-readline($var);`                        | Reads a line from stdin into `$var`       |
-| **stdio-writeline** | `stdio-writeline(expr);`                       | Writes the expression value to stdout     |
+| Statement           | Syntax                                                         | Description                                     |
+| ------------------- | -------------------------------------------------------------- | ----------------------------------------------- |
+| **local-var**       | `local-var("name", expr);`                                     | Declares a variable with an initial value       |
+| **while**           | `while(condition{ expr }, code-block{ ... });`                 | Loops while condition evaluates to `true`       |
+| **if**              | `if(condition{ expr }, code-block{ ... }, code-block{ ... });` | Conditional: if/else (then-branch, else-branch) |
+| **loop-break**      | `loop-break;`                                                  | Breaks out of the enclosing `while` loop        |
+| **stdio-readline**  | `stdio-readline($var);`                                        | Reads a line from stdin into `$var`             |
+| **stdio-writeline** | `stdio-writeline(expr);`                                       | Writes the expression value to stdout           |
 
 ### Expressions
 
@@ -53,6 +55,7 @@ func-def("name","args",code-block{ ... });
 | **str-upper** | `str-upper(str)`      | `str`   | Converts string to uppercase      |
 | **str-equal** | `str-equal(str, str)` | `bool`  | Compares two strings for equality |
 | **bool-not**  | `bool-not(bool)`      | `bool`  | Logical NOT                       |
+| **bool-true** | `bool-true()`         | `bool`  | Always returns `true`             |
 
 ---
 

@@ -46,6 +46,15 @@ void Environment::register_builtins()
         return !std::get<bool>(args[0]);
     };
 
+    // bool-true() -> bool
+    m_builtins["bool-true"] = [](const std::vector<Value> &args) -> Value
+    {
+        if (args.size() != 0)
+            throw std::runtime_error(
+                "bool-true expects 0 arguments");
+        return true;
+    };
+
     // stdio-readline(var-ref) -> void (handled specially by ReadLineStmt)
     // Register it for completeness but it won't be called via CallExpr
     m_builtins["stdio-readline"] = [](const std::vector<Value> &) -> Value
@@ -85,6 +94,16 @@ Value Environment::call_builtin(const std::string &name,
 }
 
 // ============ AST Node evaluate() implementations ============
+
+// Exception thrown by loop-break to escape a while loop
+class LoopBreakException : public std::exception
+{
+public:
+    const char *what() const noexcept override
+    {
+        return "loop-break";
+    }
+};
 
 Value VariableRef::evaluate(Environment &env)
 {
@@ -134,10 +153,36 @@ Value WhileLoop::evaluate(Environment &env)
     while (std::holds_alternative<bool>(cond_result) &&
            std::get<bool>(cond_result))
     {
-        body->evaluate(env);
+        try
+        {
+            body->evaluate(env);
+        }
+        catch (const LoopBreakException &)
+        {
+            break;
+        }
         cond_result = condition->evaluate(env);
     }
     return std::string("");
+}
+
+Value IfStmt::evaluate(Environment &env)
+{
+    Value cond_result = condition->evaluate(env);
+    if (std::holds_alternative<bool>(cond_result) &&
+        std::get<bool>(cond_result))
+    {
+        return then_block->evaluate(env);
+    }
+    else
+    {
+        return else_block->evaluate(env);
+    }
+}
+
+Value LoopBreak::evaluate(Environment & /*env*/)
+{
+    throw LoopBreakException();
 }
 
 Value ReadLineStmt::evaluate(Environment &env)

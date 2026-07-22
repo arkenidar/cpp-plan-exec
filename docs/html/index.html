@@ -113,6 +113,8 @@ TEST</code></pre>
   <tbody>
     <tr><td><strong>local-var</strong></td><td><code>local-var("name", expr);</code></td><td>Declares a variable with an initial value</td></tr>
     <tr><td><strong>while</strong></td><td><code>while(condition{ expr }, code-block{ ... });</code></td><td>Loops while condition evaluates to <code>true</code></td></tr>
+    <tr><td><strong>if</strong></td><td><code>if(condition{ expr }, code-block{ ... }, code-block{ ... });</code></td><td>Conditional: if/else (then-branch, else-branch)</td></tr>
+    <tr><td><strong>loop-break</strong></td><td><code>loop-break;</code></td><td>Breaks out of the enclosing <code>while</code> loop</td></tr>
     <tr><td><strong>stdio-readline</strong></td><td><code>stdio-readline($var);</code></td><td>Reads a line from stdin into <code>$var</code></td></tr>
     <tr><td><strong>stdio-writeline</strong></td><td><code>stdio-writeline(expr);</code></td><td>Writes the expression value to stdout</td></tr>
   </tbody>
@@ -139,6 +141,7 @@ TEST</code></pre>
     <tr><td><strong>str-upper</strong></td><td><code>str-upper(str)</code></td><td><code>str</code></td><td>Converts string to uppercase</td></tr>
     <tr><td><strong>str-equal</strong></td><td><code>str-equal(str, str)</code></td><td><code>bool</code></td><td>Compares two strings for equality</td></tr>
     <tr><td><strong>bool-not</strong></td><td><code>bool-not(bool)</code></td><td><code>bool</code></td><td>Logical NOT</td></tr>
+    <tr><td><strong>bool-true</strong></td><td><code>bool-true()</code></td><td><code>bool</code></td><td>Always returns <code>true</code></td></tr>
   </tbody>
 </table>
 
@@ -222,6 +225,8 @@ TEST</code></pre>
     <tr><td><code>WhileLoop</code></td><td><code>while(cond, body)</code></td></tr>
     <tr><td><code>ReadLineStmt</code></td><td><code>stdio-readline($var)</code></td></tr>
     <tr><td><code>WriteLineStmt</code></td><td><code>stdio-writeline(expr)</code></td></tr>
+    <tr><td><code>IfStmt</code></td><td><code>if(condition, then, else)</code></td></tr>
+    <tr><td><code>LoopBreak</code></td><td><code>loop-break</code></td></tr>
     <tr><td><code>CallExpr</code></td><td><code>func-name(args...)</code></td></tr>
     <tr><td><code>VariableRef</code></td><td><code>$name</code></td></tr>
     <tr><td><code>StringLiteral</code></td><td><code>"..."</code></td></tr>

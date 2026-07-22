@@ -103,6 +103,28 @@ public:
     Value evaluate(Environment &env) override;
 };
 
+// if(condition{ expr }, code-block{ then }, code-block{ else });
+class IfStmt : public ASTNode
+{
+public:
+    ASTPtr condition;
+    ASTPtr then_block;
+    ASTPtr else_block;
+    IfStmt(ASTPtr cond, ASTPtr then_b, ASTPtr else_b)
+        : condition(std::move(cond)), then_block(std::move(then_b)),
+          else_block(std::move(else_b))
+    {
+    }
+    Value evaluate(Environment &env) override;
+};
+
+// loop-break
+class LoopBreak : public ASTNode
+{
+public:
+    Value evaluate(Environment &env) override;
+};
+
 // stdio-readline($var);
 class ReadLineStmt : public ASTNode
 {

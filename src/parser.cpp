@@ -141,6 +141,10 @@ ASTPtr Parser::parse_statement()
         return parse_readline();
     if (check(TokenType::STDIO_WRITELINE))
         return parse_writeline();
+    if (check(TokenType::IF))
+        return parse_if();
+    if (check(TokenType::LOOP_BREAK))
+        return parse_loop_break();
     if (check(TokenType::LBRACE))
         return parse_block();
     if (check(TokenType::CODE_BLOCK))
@@ -238,7 +242,8 @@ ASTPtr Parser::parse_call()
 {
     // Check for primary expressions first
     if (check(TokenType::DOLLAR) || check(TokenType::STRING_LITERAL) ||
-        check(TokenType::TRUE_LIT) || check(TokenType::FALSE_LIT))
+        check(TokenType::TRUE_LIT) || check(TokenType::FALSE_LIT) ||
+        check(TokenType::BOOL_TRUE))
     {
         return parse_primary();
     }
@@ -248,6 +253,7 @@ ASTPtr Parser::parse_call()
     {
         return t == TokenType::IDENTIFIER || t == TokenType::STR_UPPER ||
                t == TokenType::STR_EQUAL || t == TokenType::BOOL_NOT ||
+               t == TokenType::BOOL_TRUE ||
                t == TokenType::STDIO_READLINE ||
                t == TokenType::STDIO_WRITELINE;
     };
@@ -291,6 +297,43 @@ ASTPtr Parser::parse_call()
         token_type_name(peek().type));
 }
 
+// if(condition{ expr }, code-block{ then }, code-block{ else });
+ASTPtr Parser::parse_if()
+{
+    consume(TokenType::IF, "Expected if");
+    consume(TokenType::LPAREN, "Expected '(' after if");
+
+    // condition{ expr }
+    consume(TokenType::CONDITION, "Expected condition keyword");
+    consume(TokenType::LBRACE, "Expected '{' after condition");
+    ASTPtr cond_expr = parse_expression();
+    consume(TokenType::RBRACE, "Expected '}' after condition expression");
+
+    consume(TokenType::COMMA, "Expected ',' after condition");
+
+    // code-block{ then }
+    consume(TokenType::CODE_BLOCK, "Expected code-block keyword for then-branch");
+    ASTPtr then_block = parse_block();
+
+    consume(TokenType::COMMA, "Expected ',' after then code-block");
+
+    // code-block{ else }
+    consume(TokenType::CODE_BLOCK, "Expected code-block keyword for else-branch");
+    ASTPtr else_block = parse_block();
+
+    consume(TokenType::RPAREN, "Expected ')' after if");
+
+    return std::make_unique<IfStmt>(std::move(cond_expr), std::move(then_block),
+                                    std::move(else_block));
+}
+
+// loop-break;
+ASTPtr Parser::parse_loop_break()
+{
+    consume(TokenType::LOOP_BREAK, "Expected loop-break");
+    return std::make_unique<LoopBreak>();
+}
+
 // Primary: $var | "string" | true | false
 ASTPtr Parser::parse_primary()
 {
@@ -314,6 +357,10 @@ ASTPtr Parser::parse_primary()
         return std::make_unique<BoolLiteral>(true);
     if (match(TokenType::FALSE_LIT))
         return std::make_unique<BoolLiteral>(false);
+
+    // bool-true (always returns true)
+    if (match(TokenType::BOOL_TRUE))
+        return std::make_unique<CallExpr>("bool-true", std::vector<ASTPtr>{});
 
     throw std::runtime_error(
         "Expected primary expression at line " +
